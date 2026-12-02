@@ -44,8 +44,6 @@ GRADLE_USER_HOME=$(mktemp -d) ./gradlew --write-verification-metadata sha256 bui
 ```
 The cold cache matters: a warm cache skips re-resolving already-cached parent POMs, so they never get recorded, and the build then fails verification only in CI (this bit us once during the migration). The run downloads everything once and takes a few minutes. Only when adding a **new** artifact that ships in the distribution does `gradle/vendored-layout.json` need a one-line placement entry, and the build fails with a message telling you so.
 
-Artifacts that are released together under one version number share a `[versions]` entry (a ref) in `gradle/libs.versions.toml`. [Renovate](https://docs.renovatebot.com/) proposes each ref's update as one PR, on a branch named after the ref, and puts a security fix for any artifact on that ref on the same branch. To keep it that way, `renovate.json` defines no groups and ignores Renovate's built-in `group:monorepos` preset, so the refs alone decide what is updated together. Don't add a `groupName` rule: a security-fix update never joins a named group, so the family would be split across two branches that edit the same line. To have several artifacts updated together, put them on one ref, which is only correct if they share a version. Artifacts on literal versions get one PR each.
-
 ### Changing build logic
 
 The build's correctness is guarded by output comparison, not by unit
@@ -75,16 +73,6 @@ Implement the necessary changes, ensuring they align with the project’s coding
 Before submitting your changes, please ensure that all tests pass and that your changes work as expected in your local environment.
 
 ### 8. Submit a Pull Request
-Before you push, make sure your commits will pass the two automated checks that run on every pull request. A PR cannot be merged until both pass:
-
-- **Eclipse Contributor Agreement (ECA).** Open Integration Engine is an Eclipse Foundation project, so every commit author must be covered by the ECA. Do this once, ideally before your first commit:
-  1. Create an [Eclipse Foundation account](https://accounts.eclipse.org/) with the email address you commit with, and enter your GitHub username in the account profile.
-  2. Sign the [ECA](https://accounts.eclipse.org/user/eca) from your account page.
-  3. Check that the author email on your commits (`git config user.email`) matches your Eclipse Foundation account. GitHub `noreply` addresses also work when your GitHub username is in your Eclipse profile.
-
-  If the `eclipsefdn/eca` check fails, its **Details** link shows which commit and author it rejected. After fixing your account, use the **Revalidate** button on that page, or push a new commit, to re-run the check.
-- **Developer Certificate of Origin (DCO).** Every commit message needs a `Signed-off-by: Your Name <email>` line; `git commit -s` adds it for you.
-
 Once your changes are ready, push them to your fork and create a **draft pull request (PR)** from your branch to the `main` branch of the project. Draft PRs help indicate that the work is in progress.  
 Mark the PR as **"Ready for review"** only when it is actually complete and ready for feedback. Include a brief description of the changes and reference the related issue.
 
