@@ -728,6 +728,7 @@ public class DefaultConfigurationController extends ConfigurationController {
             String name = StringUtils.trimToEmpty(driverElement.getAttribute("name"));
             String className = StringUtils.trimToEmpty(driverElement.getAttribute("class"));
             String template = StringUtils.trimToEmpty(driverElement.getAttribute("template"));
+            String selectLimit = StringUtils.trimToEmpty(driverElement.getAttribute("selectLimit"));
             String alternativeClasses = StringUtils.trimToEmpty(driverElement.getAttribute("alternativeClasses"));
 
             if (StringUtils.isNoneBlank(name, className, template)) {
@@ -736,7 +737,7 @@ public class DefaultConfigurationController extends ConfigurationController {
                     alternativeClassNames.addAll(new ArrayList<String>(Arrays.asList(StringUtils.split(alternativeClasses, ','))));
                 }
 
-                DriverInfo driver = new DriverInfo(name, className, template, alternativeClassNames);
+                DriverInfo driver = new DriverInfo(name, className, template, selectLimit, alternativeClassNames);
                 logger.debug("Found database driver: " + driver);
                 drivers.add(driver);
             } else {
@@ -935,18 +936,6 @@ public class DefaultConfigurationController extends ConfigurationController {
 
         configurationMap = Collections.unmodifiableMap(valueMap);
         this.commentMap = Collections.unmodifiableMap(commentMap);
-    }
-
-    @Override
-    public synchronized boolean setConfigurationProperty(String key, ConfigurationProperty property, String expectedVersion) throws ControllerException {
-        Map<String, ConfigurationProperty> properties = getConfigurationProperties();
-        if (expectedVersion != null && !expectedVersion.equalsIgnoreCase(ConfigurationProperty.versionOf(properties.get(key)))) {
-            return false;
-        }
-
-        properties.put(key, property);
-        setConfigurationProperties(properties, true);
-        return true;
     }
 
     @Override
@@ -1647,8 +1636,6 @@ public class DefaultConfigurationController extends ConfigurationController {
         String username = properties.getProperty("username");
         String password = properties.getProperty("password");
         String to = properties.getProperty("toAddress");
-        String cc = properties.getProperty("ccAddress");
-        String bcc = properties.getProperty("bccAddress");
         String from = properties.getProperty("fromAddress");
 
         int port = -1;
@@ -1701,14 +1688,6 @@ public class DefaultConfigurationController extends ConfigurationController {
         try {
             for (String toAddress : StringUtils.split(to, ",")) {
                 email.addTo(toAddress);
-            }
-
-            for (String ccAddress : StringUtils.split(cc, ",")) {
-                email.addCc(ccAddress);
-            }
-
-            for (String bccAddress : StringUtils.split(bcc, ",")) {
-                email.addBcc(bccAddress);
             }
 
             email.setFrom(from);
